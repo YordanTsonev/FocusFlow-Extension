@@ -19,7 +19,7 @@ function flash(el: HTMLElement, text: string, kind: 'ok' | 'error' = 'ok') {
   if (kind === 'ok') setTimeout(() => el.textContent === text && (el.textContent = ''), 3000);
 }
 
-// ---------- Таймер ----------
+
 function fillTimerForm(s: Settings) {
   const f = timerForm.elements as unknown as TimerFields;
   f.focusMinutes.value = String(s.focusMinutes);
@@ -47,7 +47,6 @@ timerForm.addEventListener('submit', async (e) => {
   };
   const result = validateSettings(candidate);
   if (!result.ok) {
-    // Маркираме невалидните полета визуално.
     for (const input of timerForm.querySelectorAll<HTMLInputElement>('input[type=number]')) {
       const v = Number(input.value);
       if (!Number.isInteger(v) || v < Number(input.min) || v > Number(input.max)) input.classList.add('invalid');
@@ -58,7 +57,6 @@ timerForm.addEventListener('submit', async (e) => {
   flash($('#timer-msg'), '✓ Запазено. Новите стойности важат от следващата фаза.');
 });
 
-// ---------- Блокирани сайтове ----------
 function renderSites(sites: string[]) {
   siteList.replaceChildren();
   if (!sites.length) {
@@ -103,7 +101,6 @@ siteForm.addEventListener('submit', async (e) => {
 });
 siteInput.addEventListener('input', () => siteInput.classList.remove('invalid'));
 
-// ---------- Статистика ----------
 async function renderStats() {
   const stats = await statsItem.getValue();
   const days: { key: string; label: string; minutes: number; sessions: number; blocked: number }[] = [];
@@ -146,7 +143,6 @@ async function renderStats() {
   $('#totals').textContent = `Общо: ${sum.s} сесии · ${(sum.m / 60).toFixed(1)} ч фокус · ${sum.b} спрени разсейвания`;
 }
 
-// Бутон с потвърждение с двоен клик (без блокиращ confirm() диалог).
 const resetBtn = $<HTMLButtonElement>('#reset-stats');
 let confirmTimer: number | undefined;
 resetBtn.addEventListener('click', async () => {
@@ -165,7 +161,6 @@ resetBtn.addEventListener('click', async () => {
   await statsItem.setValue({});
 });
 
-// ---------- Експорт / импорт ----------
 $('#export').addEventListener('click', async () => {
   const blob = new Blob([JSON.stringify(await getSettings(), null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -191,11 +186,7 @@ $<HTMLInputElement>('#import').addEventListener('change', async (e) => {
     flash(msg, 'Файлът не е валиден JSON.', 'error');
   }
 });
-
-// ---------- Инициализация ----------
 async function init() {
-  // Абонираме се за промени ПРЕДИ първото четене, за да не изпуснем промяна междувременно.
-  // Синхронизация, ако настройките се променят от popup-а (бутона „Блокирай този сайт“).
   settingsItem.watch(async () => {
     const fresh = await getSettings();
     renderSites(fresh.blockedSites);
